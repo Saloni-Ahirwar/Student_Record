@@ -47,50 +47,63 @@ public class All {
                         double price = sc.nextDouble();
 
 
-                        String q="insert into books (title,author,genre,price) values('dsa','narshima','data',500)";
-                        st.execute(q);
-                        con.close();
+                        String q = "INSERT INTO book (title, author, genre, price) VALUES (?, ?, ?, ?)";
+                        PreparedStatement ps = con.prepareStatement(q);
+                        ps.setString(1, title);
+                        ps.setString(2, author);
+                        ps.setString(3, genre);
+                        ps.setDouble(4, price);
+
+                        int rows = ps.executeUpdate(); // returns number of rows affected
+                        if (rows > 0) {
+                            System.out.println(" Data inserted successfully!");
+                        } else {
+                            System.out.println(" Data not inserted, something went wrong!");
+                        }
+//
+
+
 
                     }
 
                     case 2 -> {
-                        String q = "select * from books";
-
-                        ResultSet rs =st.executeQuery(q);
-                        while(rs.next()){
-                            System.out.println(rs.getInt("id")+" "+rs.getString("title")+" "+rs.getString("author")+" "+rs.getString("genre")+" "+rs.getDouble("price"));
+                        String q="select * from book";
+                        ResultSet rs=st.executeQuery(q);
+                        boolean found = false;
+                        while (rs.next()) {
+                            found = true;
+                            System.out.println(
+                                    rs.getInt("id") + "\t" +
+                                            rs.getString("title") + "\t" +
+                                            rs.getString("author") + "\t\t" +
+                                            rs.getString("genre") + "\t\t" +
+                                            rs.getDouble("price")
+                            );
                         }
+
+                        if (!found) {
+                            System.out.println(" No student records found!");
+                        }
+
+                        System.out.println("-----------------------------------------------------------");
+
 
                         rs.close();
                         st.close();
-                        con.close();
+//
                     }
 
                     case 3 -> {
 
-//                        System.out.print("New Price: ");
-//                        double price = sc.nextDouble();
-//
-//                        String q = "select * from books where price=499";
-//
-//
-//                        ResultSet rs =st.executeQuery(q);
-//                        while(rs.next()){
-//                            System.out.println(rs.getInt("id")+" "+rs.getString("title")+" "+rs.getString("author")+" "+rs.getString("genre")+" "+rs.getDouble("price"));
-//                        }
-//
-//                        rs.close();
-//                        st.close();
-//                        con.close();
 
                         sc.nextLine();
                         System.out.print("Enter Book Title or Author to Search: ");
                         String keyword = sc.nextLine();
 
-                        String q = "SELECT * FROM books WHERE title LIKE ? OR author LIKE ?";
+                        String q = "SELECT * FROM book WHERE title LIKE ? OR author LIKE ?";
                         PreparedStatement ps = con.prepareStatement(q);
-                        ps.setString(1,  keyword );
-                        ps.setString(2, keyword );
+                        ps.setString(1,  "%" + keyword + "%" );
+                        ps.setString(2,"%" + keyword + "%");
 
                         ResultSet rs = ps.executeQuery();
                         boolean found = false;
@@ -134,7 +147,7 @@ public class All {
                             sc.nextLine(); // consume newline
 
                             // Check if book exists first
-                            String checkQuery = "SELECT * FROM books WHERE id = ?";
+                            String checkQuery = "SELECT * FROM book WHERE id = ?";
                             PreparedStatement checkPs = con.prepareStatement(checkQuery);
                             checkPs.setInt(1, id);
                             ResultSet rs = checkPs.executeQuery();
@@ -160,7 +173,7 @@ public class All {
                             System.out.print("Enter New Price: ");
                             double price = sc.nextDouble();
 
-                            String updateQuery = "UPDATE books SET title=?, author=?, genre=?, price=? WHERE id=?";
+                            String updateQuery = "UPDATE book SET title=?, author=?, genre=?, price=? WHERE id=?";
                             PreparedStatement ps = con.prepareStatement(updateQuery);
                             ps.setString(1, title);
                             ps.setString(2, author);
@@ -171,22 +184,25 @@ public class All {
                             int rowsAffected = ps.executeUpdate();
 
                             if (rowsAffected > 0) {
-                                System.out.println("✅ Book updated successfully!");
+                                System.out.println(" Book updated successfully!");
                             } else {
-                                System.out.println("❌ Failed to update book.");
+                                System.out.println(" Failed to update book.");
                             }
 
                             ps.close();
-                            con.close();
+
                         }
 
 
 
 
                     case 5 -> {
-                        System.out.print("Enter Book title to Delete: ");
-                        String title = sc.next();
-                        String q = "delete from books where title="+title;
+
+                        sc.nextLine();
+                        System.out.print("Enter book title to Delete: ");
+                        String title = sc.nextLine();
+                        String q = "DELETE FROM book WHERE title='" +title + "'";
+
 
                         int rowsAffected=st.executeUpdate(q);
                         st.execute(q);
@@ -194,11 +210,13 @@ public class All {
                         if(rowsAffected>0){
                             System.out.println(" delete successfully");
                         }else{
-                            System.out.println("no record found with title."+title);
+                            System.out.println("no record found with this title."+title);
 
                         }
 
-                        con.close();
+
+
+
                     }
 
 
